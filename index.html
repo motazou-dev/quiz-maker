@@ -82,8 +82,9 @@ textarea,input[type=text]{width:100%}button,summary{cursor:pointer;font-weight:b
 <p><button onclick="exportHub(true)">HUB用JSONをコピー</button>
 <button onclick="exportHub()">HUB用JSONを保存</button></p>
 <div id="hubStatus" role="status" style="white-space:pre-line"></div>
-<p><b>既存パックに追記（HUB v0.5.22以降）</b><br>Androidでコピーし、HUBの「親の設定」→「問題パック選択」→「JSONを貼り付けて追記」を開きます。追加先を選び、長押しで貼り付けて内容を確認し、保存します。コピーした内容には正解も含まれます。</p>
-<p><b>新しいパックを作る</b><br>「HUB用JSONを保存」でファイルを保存し、HUBの「問題パック選択」→「JSONを追加」から読み込みます。出題するにはパックを選んで保存してください。</p>
+<p><b>貼り付けて新規作成・追記（HUB v0.5.23以降）</b><br>Androidでコピーし、HUBの「親の設定」→「問題パック選択」→「JSON貼り付け（新規・追記）」を開きます。「＋ 新しいパックを作成」または既存のパックを選び、長押しで貼り付けて内容を確認し、保存します。コピーした内容には正解も含まれます。</p>
+<small>v0.5.22は「JSONを貼り付けて追記」で既存パックに追記できます。v0.5.23以降は「問題パック選択」→「JSONを書き出す」でパック全体を保存できます。</small>
+<p><b>ファイルで新しいパックを作る</b><br>「HUB用JSONを保存」でファイルを保存し、HUBの「問題パック選択」→「JSONを追加」から読み込みます。出題するにはパックを選んで保存してください。</p>
 </details>
 <p><label>ファイルを開く（UTF-8）<input type="file" accept=".txt,.tsv,.csv,.json" onchange="loadQuiz(this)"></label></p>
 <small>編集内容はページを閉じる前に保存してください。保存ファイルには正解も含まれます。</small><div id="preview"></div></article></section>
