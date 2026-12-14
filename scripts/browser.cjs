@@ -16,7 +16,7 @@ async function check(){
       else await page.goto(pathToFileURL(path.resolve('index.html')).href)
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
       const button=name=>page.getByRole('button',{name,exact:true}).click()
-      await button('解いてみる')
+      await button(width===360?'例題をスタート':'解いてみる')
       await page.locator('#sheet input[type=text]').fill('東京')
       await page.getByRole('radio',{name:'7'}).check()
       await button('採点する')
