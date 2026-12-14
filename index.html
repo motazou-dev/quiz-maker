@@ -54,8 +54,8 @@ textarea,input[type=text]{width:100%}button,summary{cursor:pointer;font-weight:b
 資料：
 季節の漢字</textarea></details>
 <button onclick="el('seasonDetails').open=true;copyPrompt(this,'seasonPrompt')">テーマ付き指示文をコピー</button>
-<p>AIを使わずに試すなら、春夏秋冬の作成例を読み込んで「解いてみる」を押してください。AIの回答は毎回変わります。</p>
-<button onclick="useSeasons()">この例を使う（4問）</button>
+<p>生成AIの出力例をそのまま試せます。「この例を使う」を押し、問題欄の下で「解いてみる」を選びます。第3問は記述式です。HUB用に保存するときは、確認後に選択式の4問だけを書き出します。</p>
+<button onclick="useSeasons()">この例を使う（5問）</button>
 </article>
 <details><summary>ほかの資料から生成AIで問題を用意する</summary>
 <p>氏名や学習記録を除き、外部サービスに送信できる教材か確認してください。下の文をコピーし、末尾に教材や問題を追加してAIに送ります。返ってきた問題を下の入力欄に貼り付けてください。</p>
@@ -92,47 +92,55 @@ const el=id=>document.getElementById(id)
 function useSeasons(){
   const input=el('src')
   if(input.value.trim() && input.value!==input.defaultValue &&
-     !confirm('入力中の問題を「季節の漢字」4問に置き換えますか？')) return
+     !confirm('入力中の問題を「季節の漢字」5問に置き換えますか？')) return
   input.value=JSON.stringify([
   {
-    "question": "「はる」を漢字で書くと？",
+    "question": "「春」を表す漢字はどれですか？",
     "answer": "春",
     "choices": [
-      "夏",
       "春",
-      "秋"
+      "夏",
+      "秋",
+      "冬"
     ],
-    "explanation": "「春」は「はる」と読みます。"
+    "explanation": "春は四季の最初の季節を表す漢字です。"
   },
   {
-    "question": "「夏」の読み方は？",
-    "answer": "なつ",
+    "question": "「秋」が含まれる季節の言葉はどれですか？",
+    "answer": "秋分",
     "choices": [
-      "なつ",
-      "ふゆ",
-      "はる"
+      "夏至",
+      "秋分",
+      "冬至",
+      "立春"
     ],
-    "explanation": "「夏休み」は「なつやすみ」と読みます。"
+    "explanation": "秋分は秋を表す言葉です。"
   },
   {
-    "question": "「あき」を漢字で書くと？",
-    "answer": "秋",
+    "question": "真夏や盛夏のように「夏」を使う言葉はどの季節を表しますか？",
+    "answer": "夏",
+    "choices": [],
+    "explanation": "「夏」の字が含まれる通り、夏を表します。"
+  },
+  {
+    "question": "「冬」の反対の季節を表す漢字は何ですか？",
+    "answer": "夏",
     "choices": [
-      "冬",
+      "春",
       "夏",
       "秋"
     ],
-    "explanation": "「秋」は「あき」と読みます。"
+    "explanation": "冬と夏は対になる季節としてよく挙げられます。"
   },
   {
-    "question": "「冬休み」の最初の漢字の読み方は？",
-    "answer": "ふゆ",
+    "question": "四季を表す4つの漢字の正しい順番はどれですか？",
+    "answer": "春・夏・秋・冬",
     "choices": [
-      "はる",
-      "ふゆ",
-      "なつ"
+      "春・秋・夏・冬",
+      "春・夏・秋・冬",
+      "夏・春・冬・秋"
     ],
-    "explanation": "「冬休み」は「ふゆやすみ」と読みます。"
+    "explanation": "日本の四季は春、夏、秋、冬の順に巡ります。"
   }
 ],null,2)
   el('hubStatus').textContent=''
