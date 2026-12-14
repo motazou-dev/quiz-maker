@@ -51,6 +51,15 @@ async function check(){
       assert.match((await notice).message(),/問3を除外/)
       const exported=JSON.parse(fs.readFileSync(await (await seasonDownload).path(),'utf8'))
       assert.deepEqual(exported.questions.map(q=>q.id),['q1','q2','q4','q5'])
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+        writeText:async text=>{window.copied=text}
+      }}))
+      await button('HUB用JSONをコピー')
+      const copied=JSON.parse(await page.evaluate(()=>window.copied))
+      assert.deepEqual(copied.questions,exported.questions)
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:null}))
+      await button('HUB用JSONをコピー')
+      assert.deepEqual(JSON.parse(await page.getByLabel('コピー用のHUB用JSON').inputValue()).questions,exported.questions)
       assert.deepEqual(errors,[])
       await page.close()
       console.log('OK',width)
