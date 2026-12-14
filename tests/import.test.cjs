@@ -20,3 +20,9 @@ test('正解の不足と不一致',()=>{
   assert.ok(parse('問1：首都？')[0].issue)
   assert.ok(parse('首都|京都||大阪|東京')[0].issue)
 })
+test('HUB配布ファイルには編集用ファイルの案内を出す',()=>{
+  assert.throws(()=>parse(fs.readFileSync('examples/qm-demo.json','utf8')),/編集には/)
+})
+test('単体配布時にもライセンスを保持する',()=>{
+  assert.ok(html.includes(fs.readFileSync('LICENSE','utf8')))
+})

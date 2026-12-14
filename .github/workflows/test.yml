@@ -1,0 +1,42 @@
+name: Quiz Maker checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quiz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.cjs
+      - name: Test browser workflow
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_PATH="$(command -v google-chrome)" node scripts/browser.cjs
+  privacy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check commit email addresses without printing them
+        run: |
+          git log HEAD --format='%ae%n%ce' > "$RUNNER_TEMP/emails"
+          if grep -Eivq '^[^@ ]+@users\.noreply\.github\.com$|^noreply@github\.com$' "$RUNNER_TEMP/emails"; then
+            echo 'Use a GitHub noreply address for author and committer.'
+            exit 1
+          fi
+      - name: Scan history for secrets
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o scanner.tar.gz
+          echo '9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  scanner.tar.gz' | sha256sum -c -
+          tar -xzf scanner.tar.gz gitleaks
+          ./gitleaks git --redact --log-opts=HEAD "$GITHUB_WORKSPACE"
