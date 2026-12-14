@@ -34,6 +34,15 @@ async function check(){
       await button('HUB用JSONを保存')
       const pack=JSON.parse(fs.readFileSync(await (await download).path(),'utf8'))
       assert.deepEqual(pack.questions.map(q=>q.choices.find(c=>c.id===q.answerId).text),['12','7','60分'])
+      assert.equal(await page.locator('#seasonPrompt').inputValue(),fs.readFileSync('examples/seasons-prompt.txt','utf8').trimEnd())
+      await button('この例を使う（4問）')
+      assert.deepEqual(JSON.parse(await page.locator('#src').inputValue()),JSON.parse(fs.readFileSync('examples/seasons.json','utf8')))
+      await button('解いてみる')
+      for(const [i,answer] of ['春','なつ','秋','ふゆ'].entries()){
+        await page.locator('#sheet article').nth(i).getByRole('radio',{name:answer,exact:true}).check()
+      }
+      await button('採点する')
+      assert.equal(await page.locator('#score').textContent(),'4問中 4問正解')
       assert.deepEqual(errors,[])
       await page.close()
       console.log('OK',width)
