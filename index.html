@@ -79,9 +79,11 @@ textarea,input[type=text]{width:100%}button,summary{cursor:pointer;font-weight:b
 <label>出典・著作者・URLなど（任意）<textarea rows="2" maxlength="550" id="packSource"></textarea></label>
 <label>利用条件（任意）<input type="text" maxlength="80" id="packLicense"></label>
 <small>出典と利用条件はパック全体に適用します。元の教材の条件を確認して入力してください。毎回新しいIDを発行します。</small>
-<p><button onclick="exportHub()">HUB用JSONを保存</button></p>
+<p><button onclick="exportHub(true)">HUB用JSONをコピー</button>
+<button onclick="exportHub()">HUB用JSONを保存</button></p>
 <div id="hubStatus" role="status" style="white-space:pre-line"></div>
-<p>AndroidのHUBで「親の設定」→「問題パック選択」→「JSONを追加」を開き、保存したファイルを選択します。追加後にパックを選んで保存してください。</p>
+<p><b>既存パックに追記（HUB v0.5.22以降）</b><br>Androidでコピーし、HUBの「親の設定」→「問題パック選択」→「JSONを貼り付けて追記」を開きます。追加先を選び、長押しで貼り付けて内容を確認し、保存します。コピーした内容には正解も含まれます。</p>
+<p><b>新しいパックを作る</b><br>「HUB用JSONを保存」でファイルを保存し、HUBの「問題パック選択」→「JSONを追加」から読み込みます。出題するにはパックを選んで保存してください。</p>
 </details>
 <p><label>ファイルを開く（UTF-8）<input type="file" accept=".txt,.tsv,.csv,.json" onchange="loadQuiz(this)"></label></p>
 <small>編集内容はページを閉じる前に保存してください。保存ファイルには正解も含まれます。</small><div id="preview"></div></article></section>
@@ -268,7 +270,7 @@ function makeHubPack(rows,id,title,source='',license=''){
   if(new TextEncoder().encode(json).length>192*1024) throw Error('192 KiBを超えています。分割してください。')
   return {json,count,skipped}
 }
-function exportHub(){
+async function exportHub(copy=false){
   const status=el('hubStatus')
   try{
     const id='qm-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -276,7 +278,25 @@ function exportHub(){
       el('packTitle').value,el('packSource').value,el('packLicense').value)
     const note=skipped.length?'記述式の'+skipped.join('、')+'を除外し、':''
     if(note&&!confirm(note+'選択式'+count+'問だけを保存しますか？')){
-      status.textContent='保存をキャンセルしました。元の問題はそのままです。'
+      status.textContent='操作をキャンセルしました。元の問題はそのままです。'
+      return
+    }
+    if(copy){
+      status.textContent=''
+      try{
+        await navigator.clipboard.writeText(json)
+        status.textContent=note+count+'問をコピーしました。HUBの追加先に貼り付けてください。'
+      }catch{
+        status.textContent=note+count+'問のJSONです。下の欄を全選択してコピーしてください。'
+        const box=document.createElement('textarea')
+        box.readOnly=true
+        box.rows=4
+        box.setAttribute('aria-label','コピー用のHUB用JSON')
+        box.value=json
+        status.append(box)
+        box.focus()
+        box.select()
+      }
       return
     }
     downloadFile(json,id+'.json','application/json')
