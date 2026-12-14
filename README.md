@@ -54,3 +54,7 @@ JDK 17とorg.json 20240303のjarを用意します。HUBのソースは隣の st
 ~~~sh
 ORG_JSON_JAR=/path/to/json.jar sh tests/check-hub.sh
 ~~~
+
+## ライセンス
+
+コードは [MIT](LICENSE)、今後 materials/ に収録する権利確認済みの自作教材は CC BY-SA 4.0 です。[対象範囲と再配布時の注意点](LICENSING.md)をご確認ください。
